@@ -1,0 +1,8 @@
+
+body { background: #f7f9fb; font-family: Inter, system-ui, Arial; }
+.sidebar { min-height: 86vh; background: #0f4b85; border-radius: 6px; }
+.nav-link { color: rgba(255,255,255,0.95) !important; }
+.nav-link.active { font-weight:700; background: rgba(255,255,255,0.06); border-radius:6px; }
+.plus { font-weight:700; color:#0f4b85; background:white; border-radius:50%; padding:4px 8px; margin-right:6px;}
+.card { border-radius:12px; box-shadow: 0 6px 18px rgba(16,24,40,0.06); }
+.btn { border-radius:8px; }

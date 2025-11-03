@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>CallPlanner PRO — URSSAF CESU (Lite)</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<nav class="navbar navbar-light bg-white shadow-sm">
+  <div class="container-fluid">
+    <a class="navbar-brand ms-3" href="#"><span class="plus">＋</span> CallPlanner Pro <small class="text-muted ms-2">Urssaf CESU</small></a>
+    <div class="me-3" id="connectedAs"></div>
+  </div>
+</nav>
+
+<div class="container-fluid mt-4">
+  <div class="row">
+    <nav class="col-2 sidebar p-3 bg-primary text-white rounded">
+      <ul class="nav flex-column">
+        <li class="nav-item mb-2"><a class="nav-link text-white active" href="#" data-view="units">Unités & collaborateurs</a></li>
+        <li class="nav-item mb-2"><a class="nav-link text-white" href="#" data-view="wishes">Souhaits récurrents</a></li>
+        <li class="nav-item mb-2"><a class="nav-link text-white" href="#" data-view="imports">Imports & besoins</a></li>
+        <li class="nav-item mb-2"><a class="nav-link text-white" href="#" data-view="calc">Calcul & export</a></li>
+        <li class="nav-item mt-4"><a class="nav-link text-white" href="#" data-view="admin">Aide / Reset / Accès</a></li>
+      </ul>
+    </nav>
+
+    <main class="col-10">
+      <div id="views">
+
+        <!-- LOGIN / ADMIN -->
+        <section id="admin" class="view">
+          <div class="card p-4 mb-4">
+            <h4>Connexion</h4>
+            <p class="text-muted small">Accès « Manager » par code. Les codes sont modifiables via codes.js (local) ou sur serveur.</p>
+            <div class="d-flex gap-2">
+              <input id="codeInput" class="form-control" placeholder="Code manager / owner">
+              <button id="btnEnter" class="btn btn-primary">Entrer</button>
+              <button id="btnDisconnect" class="btn btn-outline-secondary">Se déconnecter</button>
+            </div>
+            <div id="msgAccess" class="mt-2 text-success" style="display:none"></div>
+          </div>
+        </section>
+
+        <!-- UNITS -->
+        <section id="units" class="view" style="display:none">
+          <div class="card p-4 mb-4">
+            <h4>Unités & collaborateurs</h4>
+            <div class="row g-2 align-items-center mb-3">
+              <div class="col"><input id="unitName" class="form-control" placeholder="Nom de l'unité (ex: Groupe 2 — URSSAF CESU)"></div>
+              <div class="col"><input id="unitCollabs" class="form-control" placeholder="Collaborateurs (séparés par virgule)"></div>
+              <div class="col-auto"><button id="btnCreateUnit" class="btn btn-primary">Créer / Mettre à jour</button></div>
+            </div>
+
+            <div class="row">
+              <div class="col-5">
+                <h6>Unités</h6>
+                <ul id="unitList" class="list-group"></ul>
+              </div>
+              <div class="col-7">
+                <h6>Collaborateurs de l'unité sélectionnée</h6>
+                <div class="d-flex gap-2 mb-2">
+                  <select id="selectUnitForCollab" class="form-select"></select>
+                  <input id="addCollabName" class="form-control" placeholder="Ajouter un collaborateur">
+                  <button id="btnAddCollab" class="btn btn-outline-primary">+ Ajouter</button>
+                </div>
+                <ul id="collabList" class="list-group"></ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- WISHES -->
+        <section id="wishes" class="view" style="display:none">
+          <div class="card p-4 mb-4">
+            <h4>Souhaits récurrents (hebdo)</h4>
+            <div class="row g-2 align-items-center mb-3">
+              <div class="col-3"><select id="w_unit" class="form-select"></select></div>
+              <div class="col-3"><select id="w_collab" class="form-select"></select></div>
+              <div class="col-2"><select id="w_type" class="form-select"><option value="prefer">prefer</option><option value="avoid">avoid</option></select></div>
+              <div class="col-2"><input id="w_slot" class="form-control" placeholder="ex: T1,T5 or L3"></div>
+              <div class="col-2"><input id="w_days" class="form-control" placeholder="ex: LUNDI,MARDI"></div>
+            </div>
+            <div class="mb-3">
+              <button id="btnAddWish" class="btn btn-primary">+ Ajouter</button>
+              <button id="btnClearAgentWishes" class="btn btn-danger">Supprimer tous les souhaits de cet agent</button>
+              <button id="btnClearAllWishes" class="btn btn-danger">Vider tous les souhaits</button>
+            </div>
+            <ul id="wishesList" class="list-group"></ul>
+          </div>
+        </section>
+
+        <!-- IMPORTS -->
+        <section id="imports" class="view" style="display:none">
+          <div class="card p-4 mb-4">
+            <h4>Import planning CSV (format simple)</h4>
+            <p class="text-muted small">Exemple colonnes: Date,Collaborateur,Slot,Canal,Statut</p>
+            <div class="d-flex gap-2">
+              <input id="fileInput" type="file" accept=".csv" class="form-control">
+              <button id="btnImport" class="btn btn-primary">Importer</button>
+            </div>
+            <div id="importMsg" class="mt-2 text-muted">Aucun fichier importé.</div>
+          </div>
+        </section>
+
+        <!-- CALC -->
+        <section id="calc" class="view" style="display:none">
+          <div class="card p-4 mb-4">
+            <h4>Calcul automatique & export</h4>
+            <div class="d-flex gap-2 align-items-center mb-3">
+              <input id="calcDate" type="date" class="form-control" style="max-width:200px">
+              <select id="calcUnit" class="form-select" style="max-width:300px"></select>
+              <button id="btnCalc" class="btn btn-primary">Calculer les affectations</button>
+              <button id="btnExport" class="btn btn-outline-secondary">Export CSV</button>
+            </div>
+            <h5>Affectations proposées</h5>
+            <table class="table table-sm" id="assignTable"><thead><tr><th>Date</th><th>Collaborateur</th><th>Slot</th><th>Canal</th></tr></thead><tbody></tbody></table>
+            <h5>Alerte</h5>
+            <div id="alerts">Aucune alerte</div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="codes.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
